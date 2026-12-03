@@ -4,8 +4,12 @@
     "show_hidden": true,
     "show_gitignored": true
   },
-  "orchestrator_mode": false,
   "file_browser": {
     "show_hidden": true
+  },
+  "version": 4,
+  "auto_attach": false,
+  "editor": {
+    "nerd_font_icons": true
   }
 }

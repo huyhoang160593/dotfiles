@@ -6,10 +6,60 @@
         "command": [
           "bladebro",
           "mcp"
-        ]{{- $helium := lookPath "helium" }}{{- if $helium }},
+        ],
         "environment": {
-          "CHROME_PATH": "{{ $helium }}"
-        }{{- end }},
+          {{- $helium := lookPath "helium" }}{{- if $helium }}
+          "CHROME_PATH": "{{ $helium }}",
+          {{- end }}
+          "BLADE_NO_ACTIVATE": "1"
+        },
+        "disabled": false
+      },
+      "godot-ai": {
+        "type": "local",
+        "command": [
+          "{{ .chezmoi.homeDir }}/.local/bin/uvx",
+          "--isolated",
+          "--no-config",
+          "--no-env-file",
+          "--no-sources",
+          "--no-build",
+          "--index-strategy",
+          "first-index",
+          "--keyring-provider",
+          "disabled",
+          "--exclude-newer",
+          "2026-11-16T18:00:00Z",
+          "--exclude-newer-package",
+          "godot-ai=false",
+          "--python",
+          ">=3.11,<3.15",
+          "--index",
+          "https://pypi.org/simple",
+          "--default-index",
+          "https://pypi.org/simple",
+          "--find-links",
+          "https://pypi.org/simple/godot-ai/",
+          "--link-mode",
+          "copy",
+          "--from",
+          "godot-ai==4.4.2",
+          "godot-ai",
+          "attach",
+          "--port",
+          "8000",
+          "--ws-port",
+          "9500"
+        ],
+        "disabled": true
+      },
+      "pixelorama": {
+        "type": "local",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "{{ .chezmoi.homeDir }}/Documents/repos/Pixelorama-MCP/mcp-server/dist/index.js"
+        ],
         "disabled": true
       }
     }

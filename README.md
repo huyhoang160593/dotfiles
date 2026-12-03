@@ -65,7 +65,7 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 ### Window Manager: mangowm
 - **Đã chọn**: mangowm
 - **Đã bỏ chọn**: ❌ SDDM (login manager) — dùng Noctalia Greeter thay thế để đồng bộ giao diện
-- **Env vars**: QT_QPA_PLATFORMTHEME, QT_QPA_PLATFORMTHEME_QT6, PATH — đã cấu hình sẵn trong `~/.config/mango/cfg/env.conf` (chezmoi sync). Trình duyệt mặc định dùng MIME default, không dùng biến `BROWSER` — xem mục "Trình duyệt mặc định" bên dưới.
+- **Env vars**: `QT_QPA_PLATFORMTHEME`, `QT_QPA_PLATFORMTHEME_QT6`, `GTK_USE_PORTAL`, `XDG_MENU_PREFIX`, `PATH` — đã cấu hình sẵn trong `~/.config/mango/cfg/env.conf` (chezmoi sync). Trình duyệt mặc định dùng MIME default, không dùng biến `BROWSER` — xem mục "Trình duyệt mặc định" bên dưới.
 - **Tên key config**: mango 0.18.0 đổi tên hàng loạt key sang snake_case (`exec-once`→`exec_once`, `windowrule`→`window_rule`, `gappih`→`gap_inner_horizontal`, ...). Config trong repo đã migrate; máy mới cài lại không cần làm gì. Kiểm tra bằng `check_mango_config`; chi tiết breaking change: [docs/research/mango-0.18-config-key-rename.md](docs/research/mango-0.18-config-key-rename.md).
 
 ### Autostart khi login (mango autostart.conf)
@@ -125,7 +125,7 @@ Nguồn tham khảo plugin Cursor:
 | Hạng mục | Công cụ | Mô tả | Ghi chú / Fix |
 |---|---|---|---|
 | Terminal | Ghostty | Terminal emulator nhanh, hỗ trợ GPU rendering, minimalist UI | Thay thế Alacritty |
-| Trình duyệt | Helium | Trình duyệt nhẹ, chạy dạng AppImage | Quản lý bởi AppManager; cần gnome-keyring (Secret Service) nếu không reboot là mất login — xem sự cố bên dưới |
+| Trình duyệt | Helium | Trình duyệt nhẹ, chạy dạng AppImage | Quản lý bởi AppManager; cần Secret Service (KWallet / gnome-keyring) nếu không reboot là mất login — xem sự cố bên dưới |
 | Shell | fish | Shell chính; tất cả function viết cho fish, không phải bash | |
 | Prompt | Starship + Stellar (quản lý theme) | Prompt đa nền tảng; Stellar tự sở hữu `~/.config/starship.toml` | Theme `presets/rose-pine-moon@1.0`, áp dụng thủ công — xem mục "Starship hiển thị prompt mặc định" |
 | WM | mangowm | Wayland compositor | Config trong `~/.config/mango/cfg/` |
@@ -292,7 +292,7 @@ Hook chỉ mail khi state giữ ổn định ≥2s (chống flap khi approve nha
      session optional pam_gnome_keyring.so auto_start
      EOF
      ```
-  3. Mango `autostart.conf` (chezmoi sync): `exec_once = gnome-keyring-daemon --start --components=secrets,ssh,pkcs11 &` để daemon chạy ngay cả khi socket chưa trigger.
+  3. Mango `autostart.conf` (chezmoi sync): hiện đã chuyển `Secret` sang KDE KWallet (`gnome-keyring-daemon --start --components=ssh,pkcs11 &` và `/usr/bin/kwalletd6 &`, kèm `org.freedesktop.impl.portal.Secret=kwallet` trong `mango-portals.conf`) để đồng bộ với KDE portals. *(Lưu ý: nếu chuyển giữa `gnome-keyring` và `kwallet`, các cookie mã hóa bởi provider cũ sẽ cần login lại một lần.)*
   4. Mật khẩu keyring `~/.local/share/keyrings/Default.keyring` phải trùng mật login; nếu lệch thì `rm` file đó cho tạo lại ở login tới, rồi mở Helium login lại 1 lần cuối để mã hóa lại cookie.
 - **Verify**: `dbus-send ... ListNames | grep secrets` thấy `org.freedesktop.secrets`; `Local State` có `os_crypt.encrypted_key`; reboot không mất login nữa.
 - Chi tiết: [ADR-0004](docs/adr/0004-helium-gnome-keyring-auto-unlock.md), thuật ngữ `Secret Service / gnome-keyring / os_crypt` trong [CONTEXT.md](CONTEXT.md).
@@ -364,12 +364,30 @@ Tất cả env vars được quản lý tại `~/.config/mango/cfg/env.conf` (ch
 ```
 env = QT_QPA_PLATFORMTHEME,qt6ct
 env = QT_QPA_PLATFORMTHEME_QT6,qt6ct
+env = GTK_USE_PORTAL,1
+env = XDG_MENU_PREFIX,plasma-
 env = PATH,~/.local/bin:~/.ante/bin:/usr/local/bin:/usr/bin
 env = GSETTINGS_BACKEND,dconf
 ```
 > **Lưu ý**: mangowm mở rộng `~` nhưng **không** mở rộng `$HOME`.
 
 Sau khi sửa env.conf cần **đăng xuất/đăng nhập lại** session (env chỉ nạp lúc compositor khởi động).
+
+---
+
+## XDG Desktop Portal (KDE FileChooser / AppChooser / KWallet)
+Mặc định MangoWM trỏ các portal hộp thoại sang `gtk`, khiến hộp chọn file và "Open With" (`AppChooser`) dùng giao diện GNOME/GTK (ẩn app không khai báo `MimeType=`, không cho chọn app tự do). Cấu hình tại `~/.config/xdg-desktop-portal/mango-portals.conf` (chezmoi sync) đã chuyển sang KDE:
+- `org.freedesktop.impl.portal.FileChooser=kde` — hộp chọn file giống Dolphin (`KFileWidget`)
+- `org.freedesktop.impl.portal.AppChooser=kde` — hộp thoại "Open With" hỗ trợ tìm toàn bộ app & đặt mặc định
+- `org.freedesktop.impl.portal.Secret=kwallet` — đồng bộ Secret Service sang KWallet (`kwalletd6`)
+- Giữ `ScreenCast=wlr`, `Screenshot=wlr`, `Inhibit=none`, `default=gtk`.
+
+Trên máy mới cần cài thêm gói hệ thống và tạo lại cache menu KDE:
+```bash
+sudo pacman -S xdg-desktop-portal-kde archlinux-xdg-menu
+XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
+systemctl --user restart xdg-desktop-portal
+```
 
 ---
 
