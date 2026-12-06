@@ -79,6 +79,21 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - Nguồn preset cộng đồng (tổng hợp, có link tải): https://github.com/wwmm/easyeffects/wiki/Community-presets
 - Đang dùng: https://github.com/JackHack96/EasyEffects-Presets (link trong wiki trên) — preset output nằm tại `~/.local/share/easyeffects/output/`.
 
+### Gập nắp laptop (lid switch) — dùng xfce4-power-manager
+- Noctalia settings chỉ có idle (`lock`/`screen-off`/`suspend`), **không** có lid switch. Lid do `systemd-logind` giữ (mặc định `HandleLidSwitch=suspend`).
+- **Đã chọn**: `xfce4-power-manager` (nhẹ, chạy được trên mango/wlroots, không đòi Plasma/GNOME session). Cài: `sudo pacman -S xfce4-power-manager`.
+- GUI: `xfce4-power-manager-settings` → tab System → `When laptop lid is closed` → `Do nothing` (riêng AC/pin). Config XML do chezmoi sync (`~/.config/xfce4/.../xfce4-power-manager.xml`).
+- Daemon tự chạy lúc login qua mango `autostart.conf` (`exec_once = xfce4-power-manager --daemon &`); nó giữ inhibitor `handle-lid-switch` nên logind không suspend nữa.
+- Verify: `systemd-inhibit --list | grep xfce` thấy `handle-lid-switch ... block`.
+- Fallback không GUI (1 lần, cần sudo): ghi `/etc/systemd/logind.conf.d/10-lid.conf` với `HandleLidSwitch=ignore` (+ `...ExternalPower`/`...Docked`) rồi `systemctl restart systemd-logind`.
+
+### Remote VNC qua Tailscale (wayvnc)
+- Mango là wlroots-based → dùng `wayvnc` (không dùng `tigervnc-server`/`x11vnc`, mấy cái đó chỉ share X11). Cài: `sudo pacman -S wayvnc`.
+- Config + systemd user service do chezmoi sync: `~/.config/wayvnc/config` (private, 0600), `~/.config/systemd/user/wayvnc.service` (`Restart=always`, đã verify tự dậy sau reboot).
+- Config bind đúng IP Tailscale của máy (`address=100.83.10.112` — xem bằng `tailscale ip -4`). **Máy mới IP khác thì sửa lại dòng này**, không là service restart-loop.
+- Mặc định `enable_auth=false` (tin WireGuard của tailnet riêng). Bật pass + TLS: tạo cert theo comment trong file rồi đổi `enable_auth=true` (lúc đó mới điền pass thật — đừng commit pass lên repo).
+- Client (kể cả đt Android chung tailnet): VNC Viewer gõ `100.83.10.112:5900`. Trên đt dùng bVNC thì chuyển Input sang `Touchpad` + Display `Fit to screen`, tắt `Follow mouse` cho đỡ trôi màn.
+
 ### Validate Config Noctalia
 - Config: `~/.config/noctalia/*.toml` (định dạng TOML)
 - Validate: `noctalia config validate`

@@ -1,0 +1,25 @@
+# wayvnc config - Mango (wlroots) + Tailscale
+# File: ~/.config/wayvnc/config
+# Docs: https://github.com/any1/wayvnc
+
+# Chỉ nghe trên IP Tailscale của máy này, không lộ ra LAN
+address=100.83.10.112
+port=5900
+
+# --- MODE 1: đơn giản cho Tailscale (khuyên dùng lúc test) ---
+# Tailscale đã mã hóa WireGuard rồi nên chạy không TLS vẫn ok trong tailnet riêng.
+enable_auth=false
+
+# --- MODE 2: có password + TLS (bật khi cần) ---
+# 1. Tạo cert tự ký:
+#   openssl req -x509 -newkey rsa:4096 -keyout ~/.config/wayvnc/tls_key.pem -out ~/.config/wayvnc/tls_cert.pem -days 365 -nodes -subj "/CN=wayvnc"
+#   ssh-keygen -t rsa -b 4096 -m PEM -f ~/.config/wayvnc/rsa_key.pem -N "" -C "wayvnc"
+# 2. Điền pass bên dưới, rồi đổi enable_auth=false ở trên thành true + bỏ # 3 dòng dưới:
+#enable_auth=true
+#username=puppycat
+#pass <dien-pass-cua-nguoi-o-day, bo dau # 3 dong duoi>
+#private_key_file=/home/the99spuppycat/.config/wayvnc/tls_key.pem
+#certificate_file=/home/the99spuppycat/.config/wayvnc/tls_cert.pem
+#rsa_private_key_file=/home/the99spuppycat/.config/wayvnc/rsa_key.pem
+
+use_relative_paths=false
