@@ -211,26 +211,22 @@ Hook chỉ mail khi state giữ ổn định ≥2s (chống flap khi approve nha
 ### Mất boot option Limine trong BIOS (dual-boot với SSD ngoài)
 - **Sự cố**: Dual-boot Windows (NVMe trong) + CachyOS (SSD ngoài USB — ESP `/dev/sda1` mount tại `/boot`, root `/dev/sda2`). Boot Windows khi SSD ngoài chưa cắm → firmware **xóa luôn boot entry Limine** trong NVRAM; cắm lại SSD ngoài vẫn mất, không hiện trong Boot options lẫn Boot Order.
 - **Nguyên nhân**: Boot entry trỏ vào thiết bị vắng mặt lúc POST bị firmware gỡ (đặc biệt với ổ USB). File bootloader trên ESP vẫn còn nguyên — chỉ mất entry trong NVRAM.
-- **Cách sửa** (boot bằng live ISO CachyOS):
-  1. Boot CachyOS live ISO, kết nối mạng (cần pacman).
-  2. Vào chroot:
+- **Cách sửa** (boot bằng live ISO CachyOS — các bước thực tế đã làm):
+  1. Mở terminal trên live ISO, đăng nhập root rồi chạy `cachy-chroot`:
      ```bash
-     sudo su
-     pacman -Sy cachy-chroot   # nếu ISO chưa có sẵn
+     sudo -i
      cachy-chroot
      ```
-     `cachy-chroot` tự tìm phân vùng, mount root + mọi mountpoint trong `fstab` rồi chroot vào.
-  3. Chọn đúng SSD ngoài khi nó liệt kê phân vùng (kiểm tra bằng `lsblk`: EFI `vfat` ~4G + root `btrfs`); khi hỏi phân vùng thêm thì nhập `/boot`.
-  4. Trong chroot, cài lại Limine:
+  2. Chọn phân vùng root `btrfs` trong danh sách `cachy-chroot` liệt kê.
+  3. Trả lời các prompt của `cachy-chroot`:
+     - `Do you want to use CachyOS Btrfs preset to auto mount root volume?` → **Yes**
+     - `Do you want to mount additional partitions?` → **No**
+  4. Khi đã vào được root của máy (trong chroot), cài lại Limine với fallback:
      ```bash
-     limine-install
+     limine-install --fallback
      ```
-     (copy `limine_x64.efi` vào ESP và tự đăng ký lại boot entry NVRAM)
-  5. Tạo lại boot entries kernel (chạy lại hook `limine-mkinitcpio`):
-     ```bash
-     pacman -Syu linux-cachyos linux-cachyos-headers
-     ```
-  6. `exit` → **shutdown hẳn** → cắm SSD ngoài → bật máy → vào BIOS xác nhận entry **Limine** đã trở lại và đứng đầu Boot Order.
+     (ghi cả `\EFI\BOOT\BOOTX64.EFI` vào ESP lẫn đăng ký lại boot entry NVRAM)
+  5. `exit` → **shutdown hẳn** → cắm SSD ngoài → bật máy → vào BIOS xác nhận entry **Limine** đã trở lại và đứng đầu Boot Order.
 - **Verify**: trong hệ thống chạy `efibootmgr -v` → thấy `Boot....* Limine ... \EFI\limine\limine_x64.efi`.
 - **Bootloader khác** (theo [FAQ CachyOS — Bootloader Recovery](https://wiki.cachyos.org/cachyos_basic/faq)):
 
