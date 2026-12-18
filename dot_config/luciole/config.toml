@@ -1,0 +1,7 @@
+# Luciole file manager — cấu hình nền do chezmoi quản lý.
+# Settings trong UI ghi vào settings.toml (override file này).
+# Bảng màu do Noctalia template "luciole" sinh ở colors.toml.
+schema_version = 1
+
+[browser]
+terminal_command = "ghostty"

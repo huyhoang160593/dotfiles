@@ -1,6 +1,6 @@
 # Ngữ cảnh Dotfiles
 
-Repo dotfiles cá nhân quản lý bằng **chezmoi**, chạy trên **CachyOS** với shell **fish**, Wayland compositor **mangowm**, desktop shell và greeter **Noctalia**, terminal **Ghostty**, trình duyệt **Helium**, và prompt **Starship** với theme từ **Stellar**.
+Repo dotfiles cá nhân quản lý bằng **chezmoi**, chạy trên **CachyOS** với shell **fish**, Wayland compositor **mangowm**, desktop shell và greeter **Noctalia**, terminal **Ghostty**, file manager **Luciole**, trình duyệt **Helium**, và prompt **Starship** với theme từ **Stellar**.
 
 ## Thuật ngữ
 
@@ -106,12 +106,16 @@ Gói `cachyos-fish-config` (CachyOS repo) ship config fish mặc định. bị b
 **SDDM**:
 Simple Desktop Display Manager. Rõ ràng không dùng; thay bằng Noctalia Greeter.
 
+**Luciole**:
+File manager native Wayland thay Dolphin. Default `inode/directory` + archive qua `run_once_set-luciole-default-file-manager.sh` ghi `~/.config/mimeapps.list`; `org.freedesktop.FileManager1` ưu tiên qua user D-Bus service; Open/Save picker qua portal backend `luciole`; bảng màu do Noctalia template `luciole` sinh ở `~/.config/luciole/colors.toml`; config chezmoi ở `config.toml`, override UI ở `settings.toml`.
+_Avoid_: "Dolphin" khi nói file manager mặc định (Dolphin chỉ còn là fallback).
+
 **xdg-desktop-portal**:
-Mặt tiền D-Bus điều phối yêu cầu desktop (screencast, screenshot, file chooser) tới backend phù hợp. Cấu hình qua `mango-portals.conf`.
+Mặt tiền D-Bus điều phối yêu cầu desktop (screencast, screenshot, file chooser) tới backend phù hợp. Cấu hình qua `mango-portals.conf` (`FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`).
 _Avoid_: gọi chung là "portal" khi đang nói tới backend cụ thể.
 
 **portal backend**:
-Daemon D-Bus thực thi một nhóm portal interface cho một họ compositor. Ví dụ `xdg-desktop-portal-wlr` cho wlroots/mango, `xdg-desktop-portal-gtk` cho file chooser, `xdg-desktop-portal-kde` cho Plasma.
+Daemon D-Bus thực thi một nhóm portal interface cho một họ compositor. Ví dụ `xdg-desktop-portal-wlr` cho wlroots/mango, `luciole` cho file chooser, `xdg-desktop-portal-gtk` cho fallback, `xdg-desktop-portal-kde` cho AppChooser/Plasma.
 _Avoid_: "lib", "portal" chung chung.
 
 **picker**:
@@ -164,4 +168,4 @@ _Avoid_: "đồng bộ" chung chung
 File cursor của Mango do plugin own, không do chezmoi quản lý. `appearance.conf` không giữ `cursor_theme`/`cursor_size` để tránh 2 nguồn truth; `config.conf` chèn `source=` tới file này bằng template `homeDir` cho portable đa username.
 
 ---
-_Nên tránh_: "Alacritty" (đã thay bằng Ghostty), "Firefox" (đã thay bằng Helium), "SDDM" (đã thay bằng Noctalia Greeter), "tmux" (đã thay bằng Tuios), "cachyos-fish-config" (xung đột với chezmoi).
+_Nên tránh_: "Alacritty" (đã thay bằng Ghostty), "Firefox" (đã thay bằng Helium), "Dolphin" (file manager mặc định — đã thay bằng Luciole), "SDDM" (đã thay bằng Noctalia Greeter), "tmux" (đã thay bằng Tuios), "cachyos-fish-config" (xung đột với chezmoi).

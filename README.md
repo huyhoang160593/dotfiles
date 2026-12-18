@@ -99,6 +99,16 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - Validate: `noctalia config validate`
 - Docs: https://docs.noctalia.dev/noctalia/configuration/
 
+### File manager: Luciole (thay Dolphin)
+- Cài: `sudo pacman -S luciole` (tự kéo `gvfs` cho Trash/mount/network cơ bản). Optional theo nhu cầu: `gvfs-smb`, `gvfs-dnssd`, `gvfs-mtp`, `gvfs-afc`; `ffmpeg`, `ffmpegthumbnailer`, `poppler`, `7zip`, `glib-networking` đã có sẵn.
+- MIME default: `run_once_set-luciole-default-file-manager.sh` ghi `inode/directory` + các MIME archive Luciole hỗ trợ vào `~/.config/mimeapps.list` **một lần** lúc `chezmoi apply` (giữ nguyên association app khác).
+- “Show in folder” / `org.freedesktop.FileManager1`: user D-Bus service `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service` (chezmoi sync) trỏ `/usr/bin/luciole --file-manager-service`, ưu tiên hơn service của Dolphin.
+- Phím tắt: `Super+E` → `luciole`.
+- Config: `~/.config/luciole/config.toml` (chezmoi sync) đặt `terminal_command = "ghostty"`. Settings trong UI ghi override vào `~/.config/luciole/settings.toml` (không do chezmoi quản lý). Validate: `luciole config validate ~/.config/luciole/config.toml`.
+- Theme: bật template built-in `luciole` trong `[theme.templates].builtin_ids` → Noctalia sinh `~/.config/luciole/colors.toml`, Luciole tự reload. Nếu Noctalia đã có override trong `~/.local/state/noctalia/settings.toml` (GUI ghi), cập nhật bằng `noctalia msg config-set theme.templates.builtin_ids '["btop","gtk3","gtk4","kcolorscheme","luciole","mango","qt"]'` rồi `noctalia msg config-reload`.
+- File picker (Open/Save): `mango-portals.conf` đặt `FileChooser=luciole;kde`; sau khi apply chạy `systemctl --user restart xdg-desktop-portal` rồi thử lại app.
+- Dolphin/Ark/KDE stack vẫn giữ làm fallback (`cachyos-mango-noctalia` phụ thuộc `dolphin`); `xdg-desktop-portal-kde` + `kwallet` vẫn cần cho `AppChooser=kde` / `Secret=kwallet`.
+
 ### Plugin Noctalia đang dùng
 Nguồn plugin (khai báo trong `~/.config/noctalia/config.toml`, mục `[plugins]`):
 - `official`: https://github.com/noctalia-dev/official-plugins
@@ -145,6 +155,7 @@ Nguồn tham khảo plugin Cursor:
 | Prompt | Starship + Stellar (quản lý theme) | Prompt đa nền tảng; Stellar tự sở hữu `~/.config/starship.toml` | Theme `presets/rose-pine-moon@1.0`, áp dụng thủ công — xem mục "Starship hiển thị prompt mặc định" |
 | WM | mangowm | Wayland compositor | Config trong `~/.config/mango/cfg/` |
 | Desktop Shell | Noctalia | Thanh trạng thái, panel, launcher, thông báo, màn hình khóa | |
+| File manager | Luciole | File manager native Wayland: tab/split/Miller, preview, archive, GVfs | Thay Dolphin; MIME default + `org.freedesktop.FileManager1` + `Super+E` + picker portal; config `~/.config/luciole/config.toml` (chezmoi), theme từ Noctalia template `luciole` |
 | Âm thanh | EasyEffects | Chỉnh âm loa laptop: EQ/compressor cho âm to, rõ hơn (PipeWire) | Autostart service-mode + preset cộng đồng — xem 2 mục EasyEffects bên dưới |
 | Greeter | Noctalia Greeter | Màn hình đăng nhập (không dùng SDDM) | |
 | Dashboard TUI | Fresh | Dashboard terminal | |
@@ -240,7 +251,8 @@ Hook chỉ mail khi state giữ ổn định ≥2s (chống flap khi approve nha
   2. Luôn shutdown hẳn trước khi rút SSD ngoài (đừng để máy boot/POST khi SSD chưa cắm).
   3. Chạy `limine-install --fallback` một lần để ghi `\EFI\BOOT\BOOTX64.EFI` vào SSD ngoài — firmware thường boot được đường fallback này cả khi mất entry (đặc biệt với ổ USB).
 
-### Dolphin không mở được file
+### Dolphin không mở được file (fallback)
+- **Hiện trạng**: file manager mặc định đã chuyển sang Luciole; mục này chỉ còn giá trị nếu mở Dolphin fallback.
 - **Sự cố**: Dolphin báo "Terminal ghostty not found" khi mở file bằng terminal.
 - **Nguyên nhân**: `ghostty` nằm trong `~/.local/bin/` nhưng PATH của KDE session không có thư mục này.
 - **Cách sửa**: Thêm `~/.local/bin` vào PATH trong `~/.config/mango/cfg/env.conf`:
@@ -253,7 +265,8 @@ Hook chỉ mail khi state giữ ổn định ≥2s (chống flap khi approve nha
   TerminalApplication=/home/the99spuppycat/.local/bin/ghostty
   ```
 
-### Qt app mở từ browser bị hỏng theme
+### Qt app (Dolphin fallback) mở từ browser bị hỏng theme
+- **Hiện trạng**: “Show in folder” giờ mở Luciole qua `FileManager1`; lỗi theme chỉ còn nếu gọi Dolphin/Qt app trực tiếp.
 - **Sự cố**: Mở Dolphin (hoặc Qt app khác) từ Helium/Chrome qua "download → truy cập thư mục", Dolphin hiện theme mặc định/fusion thay vì Noctalia.
 - **Nguyên nhân**: Dolphin có background daemon (`plasma-dolphin.service`) do systemd user quản lý. Hệ thống `~/.config/environment.d/` **không được systemd đọc** vì MangoWM start sau khi systemd user instance đã chạy. Khi browser gọi DBus mở Dolphin, daemon thiếu `QT_QPA_PLATFORMTHEME` → render theme sai.
 - **Cách sửa**: Đã fix bằng `exec_once = systemctl --user import-environment` trong `autostart.conf` (chezmoi sync). Lệnh này push env vars của MangoWM (bao gồm `QT_QPA_PLATFORMTHEME` từ `env.conf`) vào systemd user session mỗi lần login.
@@ -386,16 +399,16 @@ Sau khi sửa env.conf cần **đăng xuất/đăng nhập lại** session (env 
 
 ---
 
-## XDG Desktop Portal (KDE FileChooser / AppChooser / KWallet)
-Mặc định MangoWM trỏ các portal hộp thoại sang `gtk`, khiến hộp chọn file và "Open With" (`AppChooser`) dùng giao diện GNOME/GTK (ẩn app không khai báo `MimeType=`, không cho chọn app tự do). Cấu hình tại `~/.config/xdg-desktop-portal/mango-portals.conf` (chezmoi sync) đã chuyển sang KDE:
-- `org.freedesktop.impl.portal.FileChooser=kde` — hộp chọn file giống Dolphin (`KFileWidget`)
+## XDG Desktop Portal (Luciole FileChooser / KDE AppChooser / KWallet)
+Mặc định MangoWM trỏ các portal hộp thoại sang `gtk`, khiến hộp chọn file và "Open With" (`AppChooser`) dùng giao diện GNOME/GTK (ẩn app không khai báo `MimeType=`, không cho chọn app tự do). Cấu hình tại `~/.config/xdg-desktop-portal/mango-portals.conf` (chezmoi sync) đã chuyển:
+- `org.freedesktop.impl.portal.FileChooser=luciole;kde` — hộp chọn file dùng Luciole (backend `luciole.portal` do gói `luciole` cài), fallback KDE
 - `org.freedesktop.impl.portal.AppChooser=kde` — hộp thoại "Open With" hỗ trợ tìm toàn bộ app & đặt mặc định
 - `org.freedesktop.impl.portal.Secret=kwallet` — đồng bộ Secret Service sang KWallet (`kwalletd6`)
 - Giữ `ScreenCast=wlr`, `Screenshot=wlr`, `Inhibit=none`, `default=gtk`.
 
-Trên máy mới cần cài thêm gói hệ thống và tạo lại cache menu KDE:
+Sau khi sửa cấu hình portal cần restart frontend: `systemctl --user restart xdg-desktop-portal`. Trên máy mới cần cài gói hệ thống và tạo lại cache menu KDE:
 ```bash
-sudo pacman -S xdg-desktop-portal-kde archlinux-xdg-menu
+sudo pacman -S luciole xdg-desktop-portal-kde archlinux-xdg-menu
 XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
 systemctl --user restart xdg-desktop-portal
 ```
@@ -449,7 +462,7 @@ Toàn bộ bind nằm trong `~/.config/mango/cfg/keybinds.conf` (chezmoi sync) �
 | Phím | Chức năng |
 |---|---|
 | `Super + Return` | Mở Ghostty (terminal) |
-| `Super + E` | Mở Dolphin (file manager) |
+| `Super + E` | Mở Luciole (file manager) |
 | `Super + B` | Mở Helium (browser) |
 | `Super + Space` | Mở Launcher |
 | `Super + S` | Mở Control Center |
