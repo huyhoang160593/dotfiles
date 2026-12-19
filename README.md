@@ -71,7 +71,7 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - **Autostart/env**: autostart trong `[general]` gồm `noctalia`, `fcitx5 -d`, `easyeffects --service-mode`, `xfce4-power-manager --daemon`, `kwalletd6` (bỏ `systemctl --user import-environment` và gnome-keyring vì Umbriel tự publish env + user unit `gnome-keyring-daemon.service` đã chạy); PATH dựa vào login fish profile, `[environment]` không expand `~`.
 - **Rules/misc**: blur toàn bộ cửa sổ + blur layer Noctalia; float rule Noctalia settings/share picker/shortcuts; port rule Steam (`[Ss]team`, `Steam`, `Steam Settings`); tearing opt-in (`[output.eDP-1] tearing = true` + `[[window_rule]] tearing = true`); giữ default hỏi approval X11 input (`x11_input_allow = false`); giữ `xfce4-power-manager` cho lid (không dùng `[events]` native).
 - **Keybinds chính**: bộ nền copy từ packaged default `/usr/share/umbriel/config.toml` (vì có config riêng thì Umbriel không đọc default package nữa), sửa `Mod+Return = spawn ghostty`, thêm app/Noctalia/screenshot + `Mod+Shift+Slash` cheatsheet, `Mod+N` layout, `Mod+I`/`Mod+Shift+I` minimize/restore (chỉ floating), `Alt+Tab`/`Alt+Shift+Tab` window switcher Noctalia; chi tiết ở mục "Phím tắt thường dùng".
-- **Tích hợp**: portal session Umbriel dùng `~/.config/xdg-desktop-portal/umbriel-portals.conf` (chezmoi sync) — `ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`; Noctalia template `umbriel` bật trong `builtin_ids` sinh `~/.config/umbriel/noctalia.toml`; WayVNC unit dùng `WantedBy=graphical-session.target`; `check_umbriel_stack` kiểm tra stack.
+- **Tích hợp**: portal session Umbriel dùng `~/.config/xdg-desktop-portal/umbriel-portals.conf` (chezmoi sync) — `ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`; Noctalia template `umbriel` bật trong `builtin_ids` sinh `~/.config/umbriel/noctalia.toml`; WayVNC unit dùng `WantedBy=graphical-session.target`; `check_umbriel_stack` kiểm tra stack.
 - **Fallback Mango (giữ để test/thích nghi)**: còn nguyên config `~/.config/mango/cfg/*.conf` + `mango-portals.conf` + `check_mango_stack` để chọn session Mango ở Greeter bất cứ lúc nào — dùng để thích nghi dần với Umbriel và rollback nếu lỗi. `cachyos-mango-noctalia` và Dolphin cũng vẫn giữ; **chưa có kế hoạch cleanup/gỡ gì**, chỉ gỡ khi ngươi chủ động quyết định sau thời gian thích nghi. Ghi chú Mango cũ:
   - **Env vars Mango**: `QT_QPA_PLATFORMTHEME`, `QT_QPA_PLATFORMTHEME_QT6`, `GTK_USE_PORTAL`, `XDG_MENU_PREFIX`, `PATH` trong `~/.config/mango/cfg/env.conf`; trình duyệt mặc định dùng MIME default, không dùng `BROWSER`.
   - **Tên key config**: mango 0.18.0 đổi tên hàng loạt key sang snake_case (`exec-once`→`exec_once`, `windowrule`→`window_rule`, `gappih`→`gap_inner_horizontal`, ...). Config trong repo đã migrate; chi tiết: [docs/research/mango-0.18-config-key-rename.md](docs/research/mango-0.18-config-key-rename.md).
@@ -114,7 +114,7 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - Phím tắt: `Super+E` → `luciole`.
 - Config: `~/.config/luciole/config.toml` (chezmoi sync) đặt `terminal_command = "ghostty"`. Settings trong UI ghi override vào `~/.config/luciole/settings.toml` (không do chezmoi quản lý). Validate: `luciole config validate ~/.config/luciole/config.toml`.
 - Theme: bật template built-in `luciole` (và `umbriel`) trong `[theme.templates].builtin_ids` → Noctalia sinh `~/.config/luciole/colors.toml` + `~/.config/umbriel/noctalia.toml`, app tự reload. Nếu Noctalia đã có override trong `~/.local/state/noctalia/settings.toml` (GUI ghi), cập nhật bằng `noctalia msg config-set theme.templates.builtin_ids '["btop","gtk3","gtk4","kcolorscheme","luciole","mango","qt","umbriel"]'` rồi `noctalia msg config-reload`.
-- File picker (Open/Save): `mango-portals.conf` (fallback) và `umbriel-portals.conf` (session Umbriel) đều đặt `FileChooser=luciole;kde`; sau khi apply chạy `systemctl --user restart xdg-desktop-portal` rồi thử lại app.
+- File picker (Open/Save): `mango-portals.conf` (fallback) và `umbriel-portals.conf` (session Umbriel) đều đặt `FileChooser=luciole` (chỉ Luciole, đã bỏ fallback KDE); sau khi apply chạy `systemctl --user restart xdg-desktop-portal` rồi thử lại app.
 - Dolphin/Ark/KDE stack vẫn giữ làm fallback (`cachyos-mango-noctalia` phụ thuộc `dolphin`); `xdg-desktop-portal-kde` + `kwallet` vẫn cần cho `AppChooser=kde` / `Secret=kwallet`.
 
 ### Plugin Noctalia đang dùng
@@ -421,10 +421,10 @@ env = GSETTINGS_BACKEND,dconf
 Mặc định trỏ các portal hộp thoại sang `gtk`, khiến hộp chọn file và "Open With" (`AppChooser`) dùng giao diện GNOME/GTK (ẩn app không khai báo `MimeType=`, không cho chọn app tự do). xdg-desktop-portal chọn file cấu hình theo `XDG_CURRENT_DESKTOP`, nên có 2 file chezmoi sync:
 - **Session Umbriel** — `~/.config/xdg-desktop-portal/umbriel-portals.conf`:
   - `ScreenCast`, `Screenshot`, `InputCapture`, `GlobalShortcuts` = `umbriel` (backend `xdg-desktop-portal-umbriel`)
-  - `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`, `default=gtk`
+  - `FileChooser=luciole`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`, `default=gtk`
 - **Session Mango fallback** — `~/.config/xdg-desktop-portal/mango-portals.conf`:
-  - `ScreenCast=wlr`, `Screenshot=wlr`, `Inhibit=none`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `default=gtk`
-- `FileChooser=luciole;kde` dùng Luciole (backend `luciole.portal` do gói `luciole` cài), fallback KDE; `AppChooser=kde` hỗ trợ "Open With" toàn bộ app; `Secret=kwallet` đồng bộ Secret Service sang KWallet (`kwalletd6`).
+  - `ScreenCast=wlr`, `Screenshot=wlr`, `Inhibit=none`, `FileChooser=luciole`, `AppChooser=kde`, `Secret=kwallet`, `default=gtk`
+- `FileChooser=luciole` dùng Luciole (backend `luciole.portal` do gói `luciole` cài), đã bỏ fallback KDE; `AppChooser=kde` hỗ trợ "Open With" toàn bộ app; `Secret=kwallet` đồng bộ Secret Service sang KWallet (`kwalletd6`).
 
 Sau khi sửa cấu hình portal cần restart frontend: `systemctl --user restart xdg-desktop-portal` (hoặc logout/login session khác). Trên máy mới cần cài gói hệ thống và tạo lại cache menu KDE:
 ```bash

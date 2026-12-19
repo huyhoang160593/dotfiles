@@ -123,7 +123,7 @@ File manager native Wayland thay Dolphin. Default `inode/directory` + archive qu
 _Avoid_: "Dolphin" khi nói file manager mặc định (Dolphin chỉ còn là fallback).
 
 **xdg-desktop-portal**:
-Mặt tiền D-Bus điều phối yêu cầu desktop (screencast, screenshot, file chooser) tới backend phù hợp. Chọn file cấu hình theo `XDG_CURRENT_DESKTOP`: `umbriel-portals.conf` cho session Umbriel (`ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`, `default=gtk`) và `mango-portals.conf` cho Mango fallback (`ScreenCast`/`Screenshot=wlr`, cùng FileChooser/AppChooser/Secret/Inhibit).
+Mặt tiền D-Bus điều phối yêu cầu desktop (screencast, screenshot, file chooser) tới backend phù hợp. Chọn file cấu hình theo `XDG_CURRENT_DESKTOP`: `umbriel-portals.conf` cho session Umbriel (`ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`, `default=gtk`) và `mango-portals.conf` cho Mango fallback (`ScreenCast`/`Screenshot=wlr`, cùng FileChooser/AppChooser/Secret/Inhibit).
 _Avoid_: gọi chung là "portal" khi đang nói tới backend cụ thể.
 
 **portal backend**:
