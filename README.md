@@ -512,7 +512,7 @@ Config tự hot-reload khi lưu file nên không bind phím reload (dùng `umbri
 | `Super + Alt + F` | Toggle windowed fullscreen (video fullscreen trong tile) |
 | `Super + P` | Toggle pinned (ghim cửa sổ) |
 | `Super + W` | Toggle tabs cho cột hiện tại |
-| `Super + O` | Overview |
+| `Super + Tab` | Overview |
 | `Super + N` | Chuyển layout: `scrolling` → `dwindle` → `master` → `stacking` |
 | `Super + I` / `Super + Shift + I` | Minimize / restore cửa sổ minimised (chỉ cửa sổ floating mới minimize được) |
 | `Super + R` / `Super + Shift + R` | Chu kỳ độ rộng cột tới / lui — preset `0.5 → 0.8 → 1.0` giống Mango cũ |
@@ -521,7 +521,6 @@ Config tự hot-reload khi lưu file nên không bind phím reload (dùng `umbri
 | `Super + Shift + 1…9` | Mang cửa sổ sang workspace vị trí 1…9 |
 | `Super + Space` | Toggle scratchpad |
 | `Super + Shift + Space` / `Super + Ctrl + Space` | Đưa cửa sổ vào scratchpad / khôi phục từ scratchpad |
-| `Super + Tab` | Focus cửa sổ trong scratchpad |
 | `Super + WheelUp/Down` | Focus cửa sổ trái / phải |
 | `Super + Ctrl + WheelUp/Down` | Zoom in / out output dưới con trỏ |
 
