@@ -59,6 +59,9 @@ enabled = false
 [layout]
 mode = "scrolling"
 gap = 8
+# Giống preset Mango cũ (scroller_proportion_preset = 0.5, 0.8, 1.0)
+# để Mod+R / Mod+Shift+R xoay độ rộng cột qua 3 mức quen thuộc.
+extent_presets = [0.5, 0.8, 1.0]
 
 [output.eDP-1]
 # Tearing opt-in theo Mango cũ (allow_tearing = 2), cần kèm window_rule bên dưới.

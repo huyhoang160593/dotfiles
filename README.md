@@ -515,7 +515,7 @@ Config tự hot-reload khi lưu file nên không bind phím reload (dùng `umbri
 | `Super + O` | Overview |
 | `Super + N` | Chuyển layout: `scrolling` → `dwindle` → `master` → `stacking` |
 | `Super + I` / `Super + Shift + I` | Minimize / restore cửa sổ minimised (chỉ cửa sổ floating mới minimize được) |
-| `Super + R` / `Super + Shift + R` | Chu kỳ extent cột tới / lui |
+| `Super + R` / `Super + Shift + R` | Chu kỳ độ rộng cột tới / lui — preset `0.5 → 0.8 → 1.0` giống Mango cũ |
 | `Super + Minus` / `Super + Equal` | Giảm / tăng 0.02 extent cột |
 | `Super + 1…9` | Chuyển workspace theo vị trí (dynamic workspaces) |
 | `Super + Shift + 1…9` | Mang cửa sổ sang workspace vị trí 1…9 |
