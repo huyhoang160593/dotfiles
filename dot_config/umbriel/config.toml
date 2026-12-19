@@ -152,8 +152,7 @@ tearing = true
 # Magnify the output under the pointer, following it.
 "Mod+Ctrl+WheelUp" = "zoom-in"
 "Mod+Ctrl+WheelDown" = "zoom-out"
-# Overview dời sang Mod+Tab (thay Mod+O; thói quen Mango).
-"Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Mod+O" = { action = "overview-toggle", repeat = false }
 # Mango habits: chuyển layout và minimize (chỉ cửa sổ floating minimize được).
 "Mod+N" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
 "Mod+I" = { action = "window-minimize", repeat = false }
@@ -182,6 +181,7 @@ tearing = true
 "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
 "Mod+Space" = "scratchpad-toggle"
 "Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
+"Mod+Tab" = "scratchpad-focus-next"
 
 # Blur toàn bộ cửa sổ bằng blur settings toàn cục.
 [[window_rule]]
