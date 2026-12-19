@@ -1,6 +1,6 @@
 # Ngữ cảnh Dotfiles
 
-Repo dotfiles cá nhân quản lý bằng **chezmoi**, chạy trên **CachyOS** với shell **fish**, Wayland compositor **Umbriel** (thay **mangowm** — đang làm fallback tạm thời), desktop shell và greeter **Noctalia**, terminal **Ghostty**, file manager **Luciole**, trình duyệt **Helium**, và prompt **Starship** với theme từ **Stellar**.
+Repo dotfiles cá nhân quản lý bằng **chezmoi**, chạy trên **CachyOS** với shell **fish**, Wayland compositor **Umbriel** (thay **mangowm** — vẫn giữ làm fallback để test/thích nghi), desktop shell và greeter **Noctalia**, terminal **Ghostty**, file manager **Luciole**, trình duyệt **Helium**, và prompt **Starship** với theme từ **Stellar**.
 
 ## Thuật ngữ
 
@@ -25,7 +25,7 @@ _Avoid_: "boot option"
 Tiện ích trên live ISO CachyOS bọc quanh `arch-chroot`: tự tìm phân vùng, mount root + mọi mountpoint trong `fstab` (hỗ trợ Btrfs/LUKS) rồi chroot vào hệ thống đã cài.
 
 **mangowm**:
-Wayland compositor cũ với animation mượt và config modular chia thành các file `cfg/*.conf`. Đang giữ làm **fallback tạm thời** ở Noctalia Greeter sau khi chuyển sang Umbriel; sẽ gỡ khi Umbriel ổn định.
+Wayland compositor cũ với animation mượt và config modular chia thành các file `cfg/*.conf`. Đang giữ làm **fallback** ở Noctalia Greeter để test/thích nghi Umbriel; chưa có kế hoạch gỡ.
 _Avoid_: dùng "mangowm" khi nói compositor mặc định hiện tại (đó là Umbriel).
 
 **Umbriel**:

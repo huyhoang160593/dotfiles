@@ -1,6 +1,6 @@
 # Dotfiles — Thiết lập desktop Umbriel bằng chezmoi
 
-Repo này dùng chezmoi quản lý dotfile và thiết lập environment trên CachyOS + Umbriel (Wayland compositor, thay mangowm; mangowm còn làm fallback tạm thời) + Noctalia (desktop shell).
+Repo này dùng chezmoi quản lý dotfile và thiết lập environment trên CachyOS + Umbriel (Wayland compositor, thay mangowm; mangowm vẫn giữ làm fallback để test/thích nghi) + Noctalia (desktop shell).
 
 ## Yêu cầu cài đặt theo thứ tự
 1. CachyOS (xem ghi chú bên dưới)
@@ -72,7 +72,7 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - **Rules/misc**: blur toàn bộ cửa sổ + blur layer Noctalia; float rule Noctalia settings/share picker/shortcuts; port rule Steam (`[Ss]team`, `Steam`, `Steam Settings`); tearing opt-in (`[output.eDP-1] tearing = true` + `[[window_rule]] tearing = true`); giữ default hỏi approval X11 input (`x11_input_allow = false`); giữ `xfce4-power-manager` cho lid (không dùng `[events]` native).
 - **Keybinds chính**: bộ nền copy từ packaged default `/usr/share/umbriel/config.toml` (vì có config riêng thì Umbriel không đọc default package nữa), sửa `Mod+Return = spawn ghostty`, thêm app/Noctalia/screenshot + `Mod+Shift+Slash` cheatsheet, `Mod+N` layout, `Mod+I`/`Mod+Shift+I` minimize/restore (chỉ floating), `Alt+Tab`/`Alt+Shift+Tab` window switcher Noctalia; chi tiết ở mục "Phím tắt thường dùng".
 - **Tích hợp**: portal session Umbriel dùng `~/.config/xdg-desktop-portal/umbriel-portals.conf` (chezmoi sync) — `ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`; Noctalia template `umbriel` bật trong `builtin_ids` sinh `~/.config/umbriel/noctalia.toml`; WayVNC unit dùng `WantedBy=graphical-session.target`; `check_umbriel_stack` kiểm tra stack.
-- **Fallback Mango (tạm thời)**: còn nguyên config `~/.config/mango/cfg/*.conf` + `mango-portals.conf` + `check_mango_stack` để chọn session Mango ở Greeter nếu Umbriel lỗi. Khi Umbriel ổn định sẽ gỡ Mango (và gỡ kèm `cachyos-mango-noctalia`/Dolphin theo kế hoạch cleanup); trước khi cleanup vẫn dùng được. Ghi chú Mango cũ:
+- **Fallback Mango (giữ để test/thích nghi)**: còn nguyên config `~/.config/mango/cfg/*.conf` + `mango-portals.conf` + `check_mango_stack` để chọn session Mango ở Greeter bất cứ lúc nào — dùng để thích nghi dần với Umbriel và rollback nếu lỗi. `cachyos-mango-noctalia` và Dolphin cũng vẫn giữ; **chưa có kế hoạch cleanup/gỡ gì**, chỉ gỡ khi ngươi chủ động quyết định sau thời gian thích nghi. Ghi chú Mango cũ:
   - **Env vars Mango**: `QT_QPA_PLATFORMTHEME`, `QT_QPA_PLATFORMTHEME_QT6`, `GTK_USE_PORTAL`, `XDG_MENU_PREFIX`, `PATH` trong `~/.config/mango/cfg/env.conf`; trình duyệt mặc định dùng MIME default, không dùng `BROWSER`.
   - **Tên key config**: mango 0.18.0 đổi tên hàng loạt key sang snake_case (`exec-once`→`exec_once`, `windowrule`→`window_rule`, `gappih`→`gap_inner_horizontal`, ...). Config trong repo đã migrate; chi tiết: [docs/research/mango-0.18-config-key-rename.md](docs/research/mango-0.18-config-key-rename.md).
 
@@ -162,7 +162,7 @@ Nguồn tham khảo plugin Cursor:
 | Shell | fish | Shell chính; tất cả function viết cho fish, không phải bash | |
 | Prompt | Starship + Stellar (quản lý theme) | Prompt đa nền tảng; Stellar tự sở hữu `~/.config/starship.toml` | Theme `presets/rose-pine-moon@1.0`, áp dụng thủ công — xem mục "Starship hiển thị prompt mặc định" |
 | Compositor | Umbriel | Wayland compositor (wlroots 0.20): 4 layout, dynamic workspace, blur/shadow/effects, TOML config | Thay mangowm; config `~/.config/umbriel/config.toml` (chezmoi), portal `umbriel-portals.conf`, theme từ Noctalia template `umbriel` |
-| Compositor (fallback) | mangowm | Wayland compositor cũ, config `~/.config/mango/cfg/` | Giữ tạm ở Greeter để rollback; sẽ gỡ khi Umbriel ổn định |
+| Compositor (fallback) | mangowm | Wayland compositor cũ, config `~/.config/mango/cfg/` | Giữ ở Greeter để test/thích nghi Umbriel và rollback; chưa có kế hoạch gỡ |
 | Desktop Shell | Noctalia | Thanh trạng thái, panel, launcher, thông báo, màn hình khóa | |
 | File manager | Luciole | File manager native Wayland: tab/split/Miller, preview, archive, GVfs | Thay Dolphin; MIME default + `org.freedesktop.FileManager1` + `Super+E` + picker portal; config `~/.config/luciole/config.toml` (chezmoi), theme từ Noctalia template `luciole` |
 | Âm thanh | EasyEffects | Chỉnh âm loa laptop: EQ/compressor cho âm to, rõ hơn (PipeWire) | Autostart service-mode + preset cộng đồng — xem 2 mục EasyEffects bên dưới |

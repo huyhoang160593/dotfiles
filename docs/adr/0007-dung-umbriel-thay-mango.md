@@ -5,7 +5,7 @@ date: 2026-12-19
 
 # Dùng Umbriel thay mangowm làm compositor mặc định
 
-Chuyển compositor chính từ **mangowm** sang **Umbriel** (wlroots 0.20), giữ Mango + `cachyos-mango-noctalia` + Dolphin làm **fallback tạm thời** ở Noctalia Greeter để rollback. Khi session Umbriel chạy ổn định qua các luồng thực tế mới cleanup (gỡ Mango/meta/Dolphin).
+Chuyển compositor chính từ **mangowm** sang **Umbriel** (wlroots 0.20), giữ Mango + `cachyos-mango-noctalia` + Dolphin làm **fallback** ở Noctalia Greeter để test/thích nghi và rollback. Chưa có kế hoạch cleanup/gỡ Mango, meta hay Dolphin; chỉ gỡ khi người dùng chủ động quyết định sau thời gian thích nghi.
 
 ## Lý do
 
@@ -38,8 +38,8 @@ Chuyển compositor chính từ **mangowm** sang **Umbriel** (wlroots 0.20), gi�
 
 ## Hệ quả
 
-- Trong giai đoạn chuyển đổi, **Mango vẫn là session fallback** ở Greeter; `~/.config/mango/cfg/*.conf`, `mango-portals.conf`, `check_mango_stack` và package meta `cachyos-mango-noctalia`/Dolphin chưa gỡ. Keybind/Mango env/wayvnc cũ vẫn hoạt động khi chọn session Mango.
+- **Mango vẫn là session fallback** ở Greeter (giữ lâu dài để thích nghi Umbriel); `~/.config/mango/cfg/*.conf`, `mango-portals.conf`, `check_mango_stack` và package meta `cachyos-mango-noctalia`/Dolphin vẫn giữ nguyên. Keybind/Mango env/wayvnc cũ vẫn hoạt động khi chọn session Mango.
 - Keybind đổi thói quen so với Mango: `Super+Space` launcher → tap `Super`; Settings `Super+Shift+S` → `Super+Alt+S`; chụp vùng `Super+P` → `Super+Shift+S` (thêm `Super+Shift+X` chụp cửa sổ); `Super+V/F/Shift+F` → built-in `Super+T`/`Super+F`/`Super+Ctrl+F`/`Super+M`; `Alt+Tab` overview → Noctalia window switcher; thêm `Super+N` layout, `Super+I`/`Super+Shift+I` minimize/restore.
 - Giới hạn Umbriel: không có `vertical_scroller`/`circle_layout`; workspace mặc định dynamic; chỉ cửa sổ floating minimize được; tearing cần opt-in cả output lẫn window rule; screenshot `screenshot-window` chụp cửa sổ đang focus, không có "region theo window".
-- Cleanup sau: khi xác nhận Umbriel ổn định mới gỡ Mango (`dot_config/mango`, `mango-portals.conf`, `check_mango_stack`, template `"mango"` khỏi `builtin_ids`) và gỡ kèm `cachyos-mango-noctalia`/Dolphin nếu muốn; trước đó không gỡ gì.
+- **Không có kế hoạch cleanup tự động**: Mango (`dot_config/mango`, `mango-portals.conf`, `check_mango_stack`, template `"mango"` trong `builtin_ids`), meta `cachyos-mango-noctalia` và Dolphin vẫn giữ; chỉ gỡ khi người dùng chủ động quyết định sau thời gian thích nghi.
 - Bản `umbriel-git` hiện mới hơn tag 1.1.0 vài chục commit; mọi thay đổi config cần `umbriel config validate` theo binary đang cài trước khi login session Umbriel.

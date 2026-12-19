@@ -1,5 +1,5 @@
 # Umbriel — cấu hình do chezmoi quản lý.
-# Mango hiện vẫn giữ làm fallback ở Greeter; khi Umbriel ổn định sẽ bỏ Mango.
+# Mango vẫn giữ làm fallback ở Greeter để test/thích nghi; chưa có kế hoạch gỡ.
 # Validate: `umbriel config validate`
 # Lưu file là Umbriel tự hot-reload (trừ autostart / environment / x11 / DRM cần restart session).
 
