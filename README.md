@@ -1,6 +1,6 @@
-# Dotfiles — Thiết lập desktop mangowm bằng chezmoi
+# Dotfiles — Thiết lập desktop Umbriel bằng chezmoi
 
-Repo này dùng chezmoi quản lý dotfile và thiết lập environment trên CachyOS + mangowm (Wayland compositor) + Noctalia (desktop shell).
+Repo này dùng chezmoi quản lý dotfile và thiết lập environment trên CachyOS + Umbriel (Wayland compositor, thay mangowm; mangowm còn làm fallback tạm thời) + Noctalia (desktop shell).
 
 ## Yêu cầu cài đặt theo thứ tự
 1. CachyOS (xem ghi chú bên dưới)
@@ -62,17 +62,25 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - **Lý do**: Gói `cachyos-fish-config` xung đột với `config.fish` do chezmoi quản lý, cài thêm prompt không mong muốn, và định nghĩa các abbreviation/function mâu thuẫn với thiết kế dự kiến.
 - **Cách sửa**: Bỏ chọn gói `cachyos-fish-config` khi cài đặt CachyOS (hoặc gỡ nếu đã cài).
 
-### Window Manager: mangowm
-- **Đã chọn**: mangowm
-- **Đã bỏ chọn**: ❌ SDDM (login manager) — dùng Noctalia Greeter thay thế để đồng bộ giao diện
-- **Env vars**: `QT_QPA_PLATFORMTHEME`, `QT_QPA_PLATFORMTHEME_QT6`, `GTK_USE_PORTAL`, `XDG_MENU_PREFIX`, `PATH` — đã cấu hình sẵn trong `~/.config/mango/cfg/env.conf` (chezmoi sync). Trình duyệt mặc định dùng MIME default, không dùng biến `BROWSER` — xem mục "Trình duyệt mặc định" bên dưới.
-- **Tên key config**: mango 0.18.0 đổi tên hàng loạt key sang snake_case (`exec-once`→`exec_once`, `windowrule`→`window_rule`, `gappih`→`gap_inner_horizontal`, ...). Config trong repo đã migrate; máy mới cài lại không cần làm gì. Kiểm tra bằng `check_mango_config`; chi tiết breaking change: [docs/research/mango-0.18-config-key-rename.md](docs/research/mango-0.18-config-key-rename.md).
+### Compositor: Umbriel (thay mangowm — fallback)
+- **Đã chọn**: **Umbriel** (`umbriel` / `umbriel-git` + `xdg-desktop-portal-umbriel` hoặc `-git`; máy hiện cài `umbriel-git 1.1.0.r2017` + `xdg-desktop-portal-umbriel-git`). Session `Umbriel` xuất hiện ở Noctalia Greeter bên cạnh `Mango`.
+- **Đã bỏ chọn**: ❌ SDDM (login manager) — dùng Noctalia Greeter thay thế để đồng bộ giao diện.
+- **Config (chezmoi sync)**: `~/.config/umbriel/config.toml`; validate `umbriel config validate`; sửa file lưu là tự hot-reload (trừ `autostart`, `[environment]`, `general.xwayland`, `[drm]` cần restart session).
+- **Cấu trúc chọn**: một file TOML; `[include.optional]` nạp `cursor.toml` (plugin `vn1k/cursor` sinh) rồi `noctalia.toml` (Noctalia template `umbriel` sinh) — 2 file này do công cụ sinh tự sở hữu, không quản lý chezmoi (giống `luciole/colors.toml`). Giữ `noctalia.toml` cuối danh sách vì Noctalia luôn append nó vào cuối khi `templates-apply`; đảo thứ tự sẽ làm chezmoi drift.
+- **Mặc định đã chọn**: `mod_key = "Super"` (`Mod` = phím Windows); dynamic workspaces (không ép 9 tag cố định), layout mặc định `scrolling` (dải ngang, `workspace_axis` mặc định `vertical`), 4 mode layout `scrolling`/`dwindle`/`master`/`stacking` qua `Mod+N`; appearance theo mặc định Umbriel + docs Noctalia: gap 8, border 2, radius 10, blur radius 3, blur layer Noctalia surfaces, `animation.layers` tắt; `show_cheatsheet = false` (không tự hiện bảng phím tắt khi login; `Mod+Shift+/` mở khi cần).
+- **Autostart/env**: autostart trong `[general]` gồm `noctalia`, `fcitx5 -d`, `easyeffects --service-mode`, `xfce4-power-manager --daemon`, `kwalletd6` (bỏ `systemctl --user import-environment` và gnome-keyring vì Umbriel tự publish env + user unit `gnome-keyring-daemon.service` đã chạy); PATH dựa vào login fish profile, `[environment]` không expand `~`.
+- **Rules/misc**: blur toàn bộ cửa sổ + blur layer Noctalia; float rule Noctalia settings/share picker/shortcuts; port rule Steam (`[Ss]team`, `Steam`, `Steam Settings`); tearing opt-in (`[output.eDP-1] tearing = true` + `[[window_rule]] tearing = true`); giữ default hỏi approval X11 input (`x11_input_allow = false`); giữ `xfce4-power-manager` cho lid (không dùng `[events]` native).
+- **Keybinds chính**: bộ nền copy từ packaged default `/usr/share/umbriel/config.toml` (vì có config riêng thì Umbriel không đọc default package nữa), sửa `Mod+Return = spawn ghostty`, thêm app/Noctalia/screenshot + `Mod+Shift+Slash` cheatsheet, `Mod+N` layout, `Mod+I`/`Mod+Shift+I` minimize/restore (chỉ floating), `Alt+Tab`/`Alt+Shift+Tab` window switcher Noctalia; chi tiết ở mục "Phím tắt thường dùng".
+- **Tích hợp**: portal session Umbriel dùng `~/.config/xdg-desktop-portal/umbriel-portals.conf` (chezmoi sync) — `ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`; Noctalia template `umbriel` bật trong `builtin_ids` sinh `~/.config/umbriel/noctalia.toml`; WayVNC unit dùng `WantedBy=graphical-session.target`; `check_umbriel_stack` kiểm tra stack.
+- **Fallback Mango (tạm thời)**: còn nguyên config `~/.config/mango/cfg/*.conf` + `mango-portals.conf` + `check_mango_stack` để chọn session Mango ở Greeter nếu Umbriel lỗi. Khi Umbriel ổn định sẽ gỡ Mango (và gỡ kèm `cachyos-mango-noctalia`/Dolphin theo kế hoạch cleanup); trước khi cleanup vẫn dùng được. Ghi chú Mango cũ:
+  - **Env vars Mango**: `QT_QPA_PLATFORMTHEME`, `QT_QPA_PLATFORMTHEME_QT6`, `GTK_USE_PORTAL`, `XDG_MENU_PREFIX`, `PATH` trong `~/.config/mango/cfg/env.conf`; trình duyệt mặc định dùng MIME default, không dùng `BROWSER`.
+  - **Tên key config**: mango 0.18.0 đổi tên hàng loạt key sang snake_case (`exec-once`→`exec_once`, `windowrule`→`window_rule`, `gappih`→`gap_inner_horizontal`, ...). Config trong repo đã migrate; chi tiết: [docs/research/mango-0.18-config-key-rename.md](docs/research/mango-0.18-config-key-rename.md).
 
-### Autostart khi login (mango autostart.conf)
-- File: `~/.config/mango/cfg/autostart.conf` (chezmoi sync), chạy lúc compositor khởi động.
-- **EasyEffects phải tự chạy khi login** (service mode: chạy nền, không mở cửa sổ) — dùng để chỉnh âm loa laptop (to, rõ hơn); thiếu thì âm quay về mặc định cho tới khi tự mở app.
-- **Lưu ý**: EasyEffects có autostart riêng qua `~/.config/autostart/com.github.wwmm.easyeffects.desktop` (systemd unit `app-...@autostart.service`) — file này từng biến mất nên app không tự chạy; hiện dựa vào mango `autostart.conf`, không cần file đó.
-- Sửa `autostart.conf` xong cần **re-login** (exec_once chỉ chạy lúc compositor start).
+### Autostart khi login (Umbriel; Mango fallback)
+- **Umbriel**: `[general].autostart` trong `~/.config/umbriel/config.toml` (chezmoi sync) chạy một lần sau khi compositor start; gồm `noctalia`, `fcitx5 -d`, `easyeffects --service-mode`, `xfce4-power-manager --daemon`, `kwalletd6`. Không cần `systemctl --user import-environment` (Umbriel tự publish env cho systemd/D-Bus); không cần dòng `gnome-keyring-daemon` (user unit `gnome-keyring-daemon.service` đã chạy riêng). Sửa `autostart` cần **restart session**.
+- **Mango fallback**: `~/.config/mango/cfg/autostart.conf` (`exec_once`) chạy lúc compositor khởi động; sửa xong cần **re-login**.
+- **EasyEffects phải tự chạy khi login** (service mode: chạy nền, không mở cửa sổ) — dùng để chỉnh âm loa laptop (to, rõ hơn); thiếu thì âm quay về mặc định cho tới khi tự mở app. Cả 2 session đều có trong autostart ở trên.
+- **Lưu ý**: EasyEffects có autostart riêng qua `~/.config/autostart/com.github.wwmm.easyeffects.desktop` (systemd unit `app-...@autostart.service`) — file này từng biến mất nên app không tự chạy; hiện dựa vào autostart compositor, không cần file đó.
 
 ### EasyEffects — preset
 - EasyEffects cài mới **không kèm sẵn preset nào** (mục Presets trống) — không phải lỗi máy: preset do người dùng cộng đồng tạo, upstream chỉ tổng hợp link tại [Community presets wiki](https://github.com/wwmm/easyeffects/wiki/Community-presets) (README upstream cũng trỏ đúng vào wiki này).
@@ -83,13 +91,13 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - Noctalia settings chỉ có idle (`lock`/`screen-off`/`suspend`), **không** có lid switch. Lid do `systemd-logind` giữ (mặc định `HandleLidSwitch=suspend`).
 - **Đã chọn**: `xfce4-power-manager` (nhẹ, chạy được trên mango/wlroots, không đòi Plasma/GNOME session). Cài: `sudo pacman -S xfce4-power-manager`.
 - GUI: `xfce4-power-manager-settings` → tab System → `When laptop lid is closed` → `Do nothing` (riêng AC/pin). Config XML do chezmoi sync (`~/.config/xfce4/.../xfce4-power-manager.xml`).
-- Daemon tự chạy lúc login qua mango `autostart.conf` (`exec_once = xfce4-power-manager --daemon &`); nó giữ inhibitor `handle-lid-switch` nên logind không suspend nữa.
+- Daemon tự chạy lúc login qua autostart của compositor (Umbriel: `[general].autostart`; Mango fallback: `exec_once = xfce4-power-manager --daemon &`); nó giữ inhibitor `handle-lid-switch` nên logind không suspend nữa.
 - Verify: `systemd-inhibit --list | grep xfce` thấy `handle-lid-switch ... block`.
 - Fallback không GUI (1 lần, cần sudo): ghi `/etc/systemd/logind.conf.d/10-lid.conf` với `HandleLidSwitch=ignore` (+ `...ExternalPower`/`...Docked`) rồi `systemctl restart systemd-logind`.
 
 ### Remote VNC qua Tailscale (wayvnc)
-- Mango là wlroots-based → dùng `wayvnc` (không dùng `tigervnc-server`/`x11vnc`, mấy cái đó chỉ share X11). Cài: `sudo pacman -S wayvnc`.
-- Config + systemd user service do chezmoi sync: `~/.config/wayvnc/config` (private, 0600), `~/.config/systemd/user/wayvnc.service` (`Restart=always`, đã verify tự dậy sau reboot).
+- Cả Mango fallback lẫn Umbriel đều là wlroots-based → dùng `wayvnc` (không dùng `tigervnc-server`/`x11vnc`, mấy cái đó chỉ share X11). Cài: `sudo pacman -S wayvnc`.
+- Config + systemd user service do chezmoi sync: `~/.config/wayvnc/config` (private, 0600), `~/.config/systemd/user/wayvnc.service` (`Restart=always`, `WantedBy=graphical-session.target` để chờ sau khi compositor publish `WAYLAND_DISPLAY` ở cả Mango/Umbriel — hết fail lần đầu như trước; đã verify tự dậy sau reboot ở Mango).
 - Config bind đúng IP Tailscale của máy (`address=100.83.10.112` — xem bằng `tailscale ip -4`). **Máy mới IP khác thì sửa lại dòng này**, không là service restart-loop.
 - Mặc định `enable_auth=false` (tin WireGuard của tailnet riêng). Bật pass + TLS: tạo cert theo comment trong file rồi đổi `enable_auth=true` (lúc đó mới điền pass thật — đừng commit pass lên repo).
 - Client (kể cả đt Android chung tailnet): VNC Viewer gõ `100.83.10.112:5900`. Trên đt dùng bVNC thì chuyển Input sang `Touchpad` + Display `Fit to screen`, tắt `Follow mouse` cho đỡ trôi màn.
@@ -105,8 +113,8 @@ Các file chezmoi (`.chezmoiignore`, `.chezmoiignore.tmpl`) đều được xử
 - “Show in folder” / `org.freedesktop.FileManager1`: user D-Bus service `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service` (chezmoi sync) trỏ `/usr/bin/luciole --file-manager-service`, ưu tiên hơn service của Dolphin.
 - Phím tắt: `Super+E` → `luciole`.
 - Config: `~/.config/luciole/config.toml` (chezmoi sync) đặt `terminal_command = "ghostty"`. Settings trong UI ghi override vào `~/.config/luciole/settings.toml` (không do chezmoi quản lý). Validate: `luciole config validate ~/.config/luciole/config.toml`.
-- Theme: bật template built-in `luciole` trong `[theme.templates].builtin_ids` → Noctalia sinh `~/.config/luciole/colors.toml`, Luciole tự reload. Nếu Noctalia đã có override trong `~/.local/state/noctalia/settings.toml` (GUI ghi), cập nhật bằng `noctalia msg config-set theme.templates.builtin_ids '["btop","gtk3","gtk4","kcolorscheme","luciole","mango","qt"]'` rồi `noctalia msg config-reload`.
-- File picker (Open/Save): `mango-portals.conf` đặt `FileChooser=luciole;kde`; sau khi apply chạy `systemctl --user restart xdg-desktop-portal` rồi thử lại app.
+- Theme: bật template built-in `luciole` (và `umbriel`) trong `[theme.templates].builtin_ids` → Noctalia sinh `~/.config/luciole/colors.toml` + `~/.config/umbriel/noctalia.toml`, app tự reload. Nếu Noctalia đã có override trong `~/.local/state/noctalia/settings.toml` (GUI ghi), cập nhật bằng `noctalia msg config-set theme.templates.builtin_ids '["btop","gtk3","gtk4","kcolorscheme","luciole","mango","qt","umbriel"]'` rồi `noctalia msg config-reload`.
+- File picker (Open/Save): `mango-portals.conf` (fallback) và `umbriel-portals.conf` (session Umbriel) đều đặt `FileChooser=luciole;kde`; sau khi apply chạy `systemctl --user restart xdg-desktop-portal` rồi thử lại app.
 - Dolphin/Ark/KDE stack vẫn giữ làm fallback (`cachyos-mango-noctalia` phụ thuộc `dolphin`); `xdg-desktop-portal-kde` + `kwallet` vẫn cần cho `AppChooser=kde` / `Secret=kwallet`.
 
 ### Plugin Noctalia đang dùng
@@ -153,7 +161,8 @@ Nguồn tham khảo plugin Cursor:
 | Trình duyệt | Helium | Trình duyệt nhẹ, chạy dạng AppImage | Quản lý bởi AppManager; cần Secret Service (KWallet / gnome-keyring) nếu không reboot là mất login — xem sự cố bên dưới |
 | Shell | fish | Shell chính; tất cả function viết cho fish, không phải bash | |
 | Prompt | Starship + Stellar (quản lý theme) | Prompt đa nền tảng; Stellar tự sở hữu `~/.config/starship.toml` | Theme `presets/rose-pine-moon@1.0`, áp dụng thủ công — xem mục "Starship hiển thị prompt mặc định" |
-| WM | mangowm | Wayland compositor | Config trong `~/.config/mango/cfg/` |
+| Compositor | Umbriel | Wayland compositor (wlroots 0.20): 4 layout, dynamic workspace, blur/shadow/effects, TOML config | Thay mangowm; config `~/.config/umbriel/config.toml` (chezmoi), portal `umbriel-portals.conf`, theme từ Noctalia template `umbriel` |
+| Compositor (fallback) | mangowm | Wayland compositor cũ, config `~/.config/mango/cfg/` | Giữ tạm ở Greeter để rollback; sẽ gỡ khi Umbriel ổn định |
 | Desktop Shell | Noctalia | Thanh trạng thái, panel, launcher, thông báo, màn hình khóa | |
 | File manager | Luciole | File manager native Wayland: tab/split/Miller, preview, archive, GVfs | Thay Dolphin; MIME default + `org.freedesktop.FileManager1` + `Super+E` + picker portal; config `~/.config/luciole/config.toml` (chezmoi), theme từ Noctalia template `luciole` |
 | Âm thanh | EasyEffects | Chỉnh âm loa laptop: EQ/compressor cho âm to, rõ hơn (PipeWire) | Autostart service-mode + preset cộng đồng — xem 2 mục EasyEffects bên dưới |
@@ -383,9 +392,20 @@ Hook chỉ mail khi state giữ ổn định ≥2s (chống flap khi approve nha
 
 ---
 
-## Biến môi trường (mangowm env.conf)
-Tất cả env vars được quản lý tại `~/.config/mango/cfg/env.conf` (chezmoi sync):
+## Biến môi trường (Umbriel `[environment]`; Mango env.conf fallback)
+Env vars cho session Umbriel nằm trong `~/.config/umbriel/config.toml` (chezmoi sync):
+```toml
+[environment]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+QT_QPA_PLATFORMTHEME_QT6 = "qt6ct"
+GTK_USE_PORTAL = "1"
+XDG_MENU_PREFIX = "plasma-"
+GSETTINGS_BACKEND = "dconf"
 ```
+- PATH không set trong `[environment]`: Umbriel đọc login fish profile (`~/.config/fish/config.fish` thêm `~/.local/bin`, `~/.ante/bin`), và `[environment]` **không** expand `~`/`$HOME` — cần đường dẫn tuyệt đối nếu set tay.
+- Umbriel tự publish env cho systemd/D-Bus nên bỏ `systemctl --user import-environment`; đổi `[environment]` cần **restart session**.
+- Mango fallback vẫn dùng `~/.config/mango/cfg/env.conf` (chezmoi sync) — các biến tương tự + `PATH`:
+```ini
 env = QT_QPA_PLATFORMTHEME,qt6ct
 env = QT_QPA_PLATFORMTHEME_QT6,qt6ct
 env = GTK_USE_PORTAL,1
@@ -393,22 +413,22 @@ env = XDG_MENU_PREFIX,plasma-
 env = PATH,~/.local/bin:~/.ante/bin:/usr/local/bin:/usr/bin
 env = GSETTINGS_BACKEND,dconf
 ```
-> **Lưu ý**: mangowm mở rộng `~` nhưng **không** mở rộng `$HOME`.
-
-Sau khi sửa env.conf cần **đăng xuất/đăng nhập lại** session (env chỉ nạp lúc compositor khởi động).
+> **Lưu ý**: mangowm mở rộng `~` nhưng **không** mở rộng `$HOME`. Mango sửa env.conf xong cần **đăng xuất/đăng nhập lại** session.
 
 ---
 
 ## XDG Desktop Portal (Luciole FileChooser / KDE AppChooser / KWallet)
-Mặc định MangoWM trỏ các portal hộp thoại sang `gtk`, khiến hộp chọn file và "Open With" (`AppChooser`) dùng giao diện GNOME/GTK (ẩn app không khai báo `MimeType=`, không cho chọn app tự do). Cấu hình tại `~/.config/xdg-desktop-portal/mango-portals.conf` (chezmoi sync) đã chuyển:
-- `org.freedesktop.impl.portal.FileChooser=luciole;kde` — hộp chọn file dùng Luciole (backend `luciole.portal` do gói `luciole` cài), fallback KDE
-- `org.freedesktop.impl.portal.AppChooser=kde` — hộp thoại "Open With" hỗ trợ tìm toàn bộ app & đặt mặc định
-- `org.freedesktop.impl.portal.Secret=kwallet` — đồng bộ Secret Service sang KWallet (`kwalletd6`)
-- Giữ `ScreenCast=wlr`, `Screenshot=wlr`, `Inhibit=none`, `default=gtk`.
+Mặc định trỏ các portal hộp thoại sang `gtk`, khiến hộp chọn file và "Open With" (`AppChooser`) dùng giao diện GNOME/GTK (ẩn app không khai báo `MimeType=`, không cho chọn app tự do). xdg-desktop-portal chọn file cấu hình theo `XDG_CURRENT_DESKTOP`, nên có 2 file chezmoi sync:
+- **Session Umbriel** — `~/.config/xdg-desktop-portal/umbriel-portals.conf`:
+  - `ScreenCast`, `Screenshot`, `InputCapture`, `GlobalShortcuts` = `umbriel` (backend `xdg-desktop-portal-umbriel`)
+  - `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`, `default=gtk`
+- **Session Mango fallback** — `~/.config/xdg-desktop-portal/mango-portals.conf`:
+  - `ScreenCast=wlr`, `Screenshot=wlr`, `Inhibit=none`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `default=gtk`
+- `FileChooser=luciole;kde` dùng Luciole (backend `luciole.portal` do gói `luciole` cài), fallback KDE; `AppChooser=kde` hỗ trợ "Open With" toàn bộ app; `Secret=kwallet` đồng bộ Secret Service sang KWallet (`kwalletd6`).
 
-Sau khi sửa cấu hình portal cần restart frontend: `systemctl --user restart xdg-desktop-portal`. Trên máy mới cần cài gói hệ thống và tạo lại cache menu KDE:
+Sau khi sửa cấu hình portal cần restart frontend: `systemctl --user restart xdg-desktop-portal` (hoặc logout/login session khác). Trên máy mới cần cài gói hệ thống và tạo lại cache menu KDE:
 ```bash
-sudo pacman -S luciole xdg-desktop-portal-kde archlinux-xdg-menu
+sudo pacman -S umbriel luciole xdg-desktop-portal-kde archlinux-xdg-menu
 XDG_MENU_PREFIX=plasma- kbuildsycoca6 --noincremental
 systemctl --user restart xdg-desktop-portal
 ```
@@ -445,13 +465,14 @@ sudo ufw status verbose  # kiểm tra rule đã được thêm
 
 ## Phím tắt thường dùng
 
-Toàn bộ bind nằm trong `~/.config/mango/cfg/keybinds.conf` (chezmoi sync) — xem đầy đủ tại https://mangowm.github.io/docs/bindings/keys. `Super` = phím Windows.
+**Session Umbriel (chính)** — bind trong `~/.config/umbriel/config.toml` (chezmoi sync). Bộ nền copy từ packaged default của Umbriel; `Mod = Super` (phím Windows, `mod_key = "Super"`). Bấm `Super + Shift + /` để mở cheatsheet overlay liệt kê toàn bộ bind đang active (không tự hiện khi login vì `show_cheatsheet = false`).
 
 ### Chụp màn hình & quay màn hình
 
 | Phím | Chức năng | Ghi chú |
 |---|---|---|
-| `Super + P` | Chụp **vùng** (kéo chọn vùng) | Gọi `noctalia msg screenshot-region` |
+| `Super + Shift + S` | Chụp **vùng** (kéo chọn vùng) | Gọi `noctalia msg screenshot-region` |
+| `Super + Shift + X` | Chụp **cửa sổ đang focus** | Gọi `noctalia msg screenshot-window` |
 | `Super + Shift + P` | Chụp **toàn màn hình** hiện tại | Gọi `noctalia msg screenshot-fullscreen` |
 | `Super + Alt + P` | Chụp **toàn bộ mọi màn hình** | Gọi `noctalia msg screenshot-fullscreen all` |
 
@@ -464,26 +485,47 @@ Toàn bộ bind nằm trong `~/.config/mango/cfg/keybinds.conf` (chezmoi sync) �
 | `Super + Return` | Mở Ghostty (terminal) |
 | `Super + E` | Mở Luciole (file manager) |
 | `Super + B` | Mở Helium (browser) |
-| `Super + Space` | Mở Launcher |
+| `Super` (bấm nhả) | Mở Launcher |
 | `Super + S` | Mở Control Center |
-| `Super + Shift + S` | Mở Settings Noctalia |
+| `Super + Alt + S` | Mở Settings Noctalia |
 | `Super + C` | Mở bảng Clipboard history |
 | `Super + Shift + Q` | Bảng session (đăng xuất/tắt máy) |
-| `Super + R` | Reload config mango |
+| `Super + Shift + /` | Mở/đóng cheatsheet keybinds |
+| `Super + Escape` | Thoát session (hỏi xác nhận) |
 
-### Cửa sổ & workspace
+Config tự hot-reload khi lưu file nên không bind phím reload (dùng `umbriel msg config-reload` nếu cần).
+
+### Cửa sổ, workspace & layout
 
 | Phím | Chức năng |
 |---|---|
 | `Super + Q` | Đóng cửa sổ hiện tại |
-| `Super + Tab` | Chuyển focus giữa cửa sổ |
-| `Super + V` | Toggle floating |
-| `Super + F` | Toggle maximize |
-| `Super + Shift + F` | Toggle fullscreen |
-| `Alt + Tab` | Toggle overview |
-| `Super + 1…9` | Chuyển workspace |
-| `Super + Shift + 1…9` | Chuyển cửa sổ sang workspace khác |
-| `Super + Z` | Toggle scratchpad |
+| `Alt + Tab` / `Alt + Shift + Tab` | Window switcher Noctalia (giữ modifier/nhả hoặc Enter chọn, Esc huỷ) |
+| `Super + F1` | Focus cửa sổ kế tiếp |
+| `Super + H/J/K/L` hoặc mũi tên | Focus cửa sổ theo hướng |
+| `Super + Shift + mũi tên` | Dời cột (trái/phải) / cửa sổ (lên/xuống) |
+| `Super + Comma` / `Super + Period` | Consume cửa sổ bên trái / phải |
+| `Super + T` | Toggle floating |
+| `Super + F` | Toggle fullscreen |
+| `Super + Ctrl + F` | Toggle maximize |
+| `Super + M` | Toggle maximize-to-edges |
+| `Super + Alt + F` | Toggle windowed fullscreen (video fullscreen trong tile) |
+| `Super + P` | Toggle pinned (ghim cửa sổ) |
+| `Super + W` | Toggle tabs cho cột hiện tại |
+| `Super + O` | Overview |
+| `Super + N` | Chuyển layout: `scrolling` → `dwindle` → `master` → `stacking` |
+| `Super + I` / `Super + Shift + I` | Minimize / restore cửa sổ minimised (chỉ cửa sổ floating mới minimize được) |
+| `Super + R` / `Super + Shift + R` | Chu kỳ extent cột tới / lui |
+| `Super + Minus` / `Super + Equal` | Giảm / tăng 0.02 extent cột |
+| `Super + 1…9` | Chuyển workspace theo vị trí (dynamic workspaces) |
+| `Super + Shift + 1…9` | Mang cửa sổ sang workspace vị trí 1…9 |
+| `Super + Space` | Toggle scratchpad |
+| `Super + Shift + Space` / `Super + Ctrl + Space` | Đưa cửa sổ vào scratchpad / khôi phục từ scratchpad |
+| `Super + Tab` | Focus cửa sổ trong scratchpad |
+| `Super + WheelUp/Down` | Focus cửa sổ trái / phải |
+| `Super + Ctrl + WheelUp/Down` | Zoom in / out output dưới con trỏ |
+
+**Mango fallback**: nếu chọn session Mango ở Greeter thì vẫn dùng bind cũ trong `~/.config/mango/cfg/keybinds.conf` (`Super+Space` launcher, `Super+Shift+S` settings, `Super+P` chụp vùng, `Super+Tab` focus next, `Super+V/F/Shift+F` floating/max/fullscreen, `Alt+Tab` overview, `Super+Z` scratchpad, `Super+R` reload config). Bảng trên là của Umbriel.
 
 ---
 
@@ -495,7 +537,8 @@ Các function fish do chezmoi quản lý, đặt tại `~/.config/fish/private_f
 |---|---|---|
 | `appimage_update_icon` | Di chuyển icon lẻ từ `~/.local/share/icons/` về đúng chỗ (PNG → `hicolor/256x256/apps/`, SVG như Vesktop → `hicolor/scalable/apps/`), cập nhật GTK icon cache & desktop database | `appimage_update_icon` |
 | `check_tools` | Kiểm tra tất cả tool trong bộ công cụ đã cài đặt chưa, liệt kê cái còn thiếu | `check_tools` |
-| `check_mango_stack` | Kiểm tra stack mango: portal package đã cài và service có chạy không | `check_mango_stack` |
+| `check_mango_stack` | Kiểm tra stack mango fallback: portal package đã cài và service có chạy không | `check_mango_stack` |
+| `check_umbriel_stack` | Kiểm tra stack Umbriel: compositor/portal package đã cài và service có chạy không | `check_umbriel_stack` |
 | `check_cursor_stack` | Kiểm tra deps full experience của plugin Cursor vn1k/cursor (win2xcur, python-wand, imagemagick, zenity) | `check_cursor_stack` |
 | `lazygit_generate_msg` | Wrapper cho script AI commit message, delegate tới `~/.local/bin/lazygit-generate-msg` | `lazygit_generate_msg [direct\|push\|clipboard\|undo]` |
 

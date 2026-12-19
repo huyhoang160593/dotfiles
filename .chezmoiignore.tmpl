@@ -19,12 +19,14 @@ docs
 # Non-Linux: ignore all WM-specific configs
 .config/mango
 .config/noctalia
+.config/umbriel
 .config/luciole
 
 {{- else }}
 # Linux: check each tool individually
 {{- $hasMango := eq (trim (output "bash" "-c" "which mango 2>/dev/null || echo no")) "no" | not -}}
 {{- $hasNoctalia := eq (trim (output "bash" "-c" "which noctalia 2>/dev/null || echo no")) "no" | not -}}
+{{- $hasUmbriel := eq (trim (output "bash" "-c" "which umbriel 2>/dev/null || echo no")) "no" | not -}}
 {{- $hasLuciole := eq (trim (output "bash" "-c" "which luciole 2>/dev/null || echo no")) "no" | not -}}
 
 {{- if not $hasMango }}
@@ -33,6 +35,10 @@ docs
 
 {{- if not $hasNoctalia }}
 .config/noctalia
+{{- end }}
+
+{{- if not $hasUmbriel }}
+.config/umbriel
 {{- end }}
 
 {{- if not $hasLuciole }}

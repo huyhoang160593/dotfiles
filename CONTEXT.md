@@ -1,6 +1,6 @@
 # Ngữ cảnh Dotfiles
 
-Repo dotfiles cá nhân quản lý bằng **chezmoi**, chạy trên **CachyOS** với shell **fish**, Wayland compositor **mangowm**, desktop shell và greeter **Noctalia**, terminal **Ghostty**, file manager **Luciole**, trình duyệt **Helium**, và prompt **Starship** với theme từ **Stellar**.
+Repo dotfiles cá nhân quản lý bằng **chezmoi**, chạy trên **CachyOS** với shell **fish**, Wayland compositor **Umbriel** (thay **mangowm** — đang làm fallback tạm thời), desktop shell và greeter **Noctalia**, terminal **Ghostty**, file manager **Luciole**, trình duyệt **Helium**, và prompt **Starship** với theme từ **Stellar**.
 
 ## Thuật ngữ
 
@@ -25,7 +25,19 @@ _Avoid_: "boot option"
 Tiện ích trên live ISO CachyOS bọc quanh `arch-chroot`: tự tìm phân vùng, mount root + mọi mountpoint trong `fstab` (hỗ trợ Btrfs/LUKS) rồi chroot vào hệ thống đã cài.
 
 **mangowm**:
-Wayland compositor với animation mượt và config modular chia thành các file `cfg/*.conf`. Đóng vai trò window manager. Không có login greeter.
+Wayland compositor cũ với animation mượt và config modular chia thành các file `cfg/*.conf`. Đang giữ làm **fallback tạm thời** ở Noctalia Greeter sau khi chuyển sang Umbriel; sẽ gỡ khi Umbriel ổn định.
+_Avoid_: dùng "mangowm" khi nói compositor mặc định hiện tại (đó là Umbriel).
+
+**Umbriel**:
+Wayland compositor thay mangowm. Config chezmoi ở `~/.config/umbriel/config.toml` (một file TOML; `[include.optional]` nạp `noctalia.toml` do Noctalia template `umbriel` sinh + `cursor.toml` do plugin `vn1k/cursor` sinh — 2 file sinh này không quản lý chezmoi). Validate `umbriel config validate`; lưu file tự hot-reload (trừ `autostart`, `[environment]`, `general.xwayland`, `[drm]` cần restart session). `mod_key = "Super"` nên `Mod` = phím Windows trong keybind. Keybind nền copy từ packaged default rồi thêm app/Noctalia/screenshot của Mango cũ; portal session Umbriel ở `umbriel-portals.conf`.
+_Avoid_: nhầm `Mod` với modifier khác; nhầm chữ ký "mangowm" khi đang nói compositor chính.
+
+**workspace**:
+Vị trí làm việc trong Umbriel (tương đương tag của mangowm); mỗi output tự giữ danh sách riêng. Mặc định dynamic (tự grow, workspace trống có thể biến mất), `Mod+1..9` chọn theo vị trí `--index`. Layout mặc định `scrolling`; `workspace_axis` mặc định `vertical` khiến dải scrolling chạy ngang; chỉ có 4 layout mode `scrolling`/`dwindle`/`master`/`stacking` (không có `vertical_scroller`).
+_Avoid_: gọi "tag" khi đang nói workspace Umbriel.
+
+**cheatsheet (Umbriel)**:
+Overlay liệt kê toàn bộ keybind đang active, mở bằng action `cheatsheet-toggle` (bind `Mod+Shift+/`); không có ô search, bấm phím bất kỳ để đóng. `general.show_cheatsheet = false` để không tự hiện lúc login.
 
 **Noctalia**:
 Desktop shell cho Wayland, cung cấp bar, panel, launcher, thông báo, wallpaper, màn hình khóa, và ghi màn hình. Cũng ship **Noctalia Greeter** (qua `noctalia-greeter-session`), màn hình đăng nhập thay thế SDDM.
@@ -95,7 +107,7 @@ Công cụ GUI tích hợp AppImage vào hệ thống (desktop entry, icon). Fun
 Engine nhập liệu tiếng Việt cho fcitx5. IM mặc định đặt là `lotus` với toggle `Alt+Space`.
 
 **QT_QPA_PLATFORMTHEME**:
-Biến môi trường đặt là `qt6ct` trong mangowm `env.conf` để Qt6 app dùng theme qt6ct (bảng màu Noctalia). Cũng set `QT_QPA_PLATFORMTHEME_QT6=qt6ct` cho Qt6 rõ ràng.
+Biến môi trường đặt là `qt6ct` trong `[environment]` của Umbriel (và `env.conf` của mangowm fallback) để Qt6 app dùng theme qt6ct (bảng màu Noctalia). Cũng set `QT_QPA_PLATFORMTHEME_QT6=qt6ct` cho Qt6 rõ ràng.
 
 **qt6ct / qt5ct**:
 Công cụ cấu hình Qt. Cả hai trỏ đến bảng màu Noctalia (`~/.config/qt6ct/colors/noctalia.conf` và `~/.config/qt5ct/colors/noctalia.conf`) để đồng bộ theme.
@@ -111,11 +123,11 @@ File manager native Wayland thay Dolphin. Default `inode/directory` + archive qu
 _Avoid_: "Dolphin" khi nói file manager mặc định (Dolphin chỉ còn là fallback).
 
 **xdg-desktop-portal**:
-Mặt tiền D-Bus điều phối yêu cầu desktop (screencast, screenshot, file chooser) tới backend phù hợp. Cấu hình qua `mango-portals.conf` (`FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`).
+Mặt tiền D-Bus điều phối yêu cầu desktop (screencast, screenshot, file chooser) tới backend phù hợp. Chọn file cấu hình theo `XDG_CURRENT_DESKTOP`: `umbriel-portals.conf` cho session Umbriel (`ScreenCast`/`Screenshot`/`InputCapture`/`GlobalShortcuts=umbriel`, `FileChooser=luciole;kde`, `AppChooser=kde`, `Secret=kwallet`, `Inhibit=none`, `default=gtk`) và `mango-portals.conf` cho Mango fallback (`ScreenCast`/`Screenshot=wlr`, cùng FileChooser/AppChooser/Secret/Inhibit).
 _Avoid_: gọi chung là "portal" khi đang nói tới backend cụ thể.
 
 **portal backend**:
-Daemon D-Bus thực thi một nhóm portal interface cho một họ compositor. Ví dụ `xdg-desktop-portal-wlr` cho wlroots/mango, `luciole` cho file chooser, `xdg-desktop-portal-gtk` cho fallback, `xdg-desktop-portal-kde` cho AppChooser/Plasma.
+Daemon D-Bus thực thi một nhóm portal interface cho một họ compositor. Ví dụ `xdg-desktop-portal-umbriel` cho Umbriel, `xdg-desktop-portal-wlr` cho wlroots/mango fallback, `luciole` cho file chooser, `xdg-desktop-portal-gtk` cho fallback, `xdg-desktop-portal-kde` cho AppChooser/Plasma.
 _Avoid_: "lib", "portal" chung chung.
 
 **picker**:
@@ -167,5 +179,8 @@ _Avoid_: "đồng bộ" chung chung
 **cursor.conf (mango)**:
 File cursor của Mango do plugin own, không do chezmoi quản lý. `appearance.conf` không giữ `cursor_theme`/`cursor_size` để tránh 2 nguồn truth; `config.conf` chèn `source=` tới file này bằng template `homeDir` cho portable đa username.
 
+**cursor.toml (Umbriel)**:
+File cursor của Umbriel do plugin `vn1k/cursor` own (`[input.cursor]` + `[environment] XCURSOR_*`), không do chezmoi quản lý; được nạp qua `[include.optional].files` trong `~/.config/umbriel/config.toml` để plugin không phải sửa config chezmoi.
+
 ---
-_Nên tránh_: "Alacritty" (đã thay bằng Ghostty), "Firefox" (đã thay bằng Helium), "Dolphin" (file manager mặc định — đã thay bằng Luciole), "SDDM" (đã thay bằng Noctalia Greeter), "tmux" (đã thay bằng Tuios), "cachyos-fish-config" (xung đột với chezmoi).
+_Nên tránh_: "Alacritty" (đã thay bằng Ghostty), "Firefox" (đã thay bằng Helium), "Dolphin" (file manager mặc định — đã thay bằng Luciole), "SDDM" (đã thay bằng Noctalia Greeter), "tmux" (đã thay bằng Tuios), "cachyos-fish-config" (xung đột với chezmoi), "mangowm" (compositor mặc định — đã thay bằng Umbriel, chỉ còn fallback).

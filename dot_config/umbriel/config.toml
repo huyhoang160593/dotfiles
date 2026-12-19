@@ -1,0 +1,232 @@
+# Umbriel — cấu hình do chezmoi quản lý.
+# Mango hiện vẫn giữ làm fallback ở Greeter; khi Umbriel ổn định sẽ bỏ Mango.
+# Validate: `umbriel config validate`
+# Lưu file là Umbriel tự hot-reload (trừ autostart / environment / x11 / DRM cần restart session).
+
+[include.optional]
+# noctalia.toml: Noctalia template `umbriel` sinh (màu sắc) — đường dẫn tương đối
+# đúng như Noctalia tự thêm vào include.
+# cursor.toml: plugin vn1k/cursor sinh (cursor + XCURSOR_*).
+# Thứ tự: cursor.toml trước, noctalia.toml cuối — Noctalia template luôn append
+# noctalia.toml vào cuối khi templates-apply; giữ thứ tự này để chezmoi không drift.
+files = [
+  "cursor.toml",
+  "noctalia.toml",
+]
+
+[general]
+mod_key = "Super"
+show_cheatsheet = false
+autostart = [
+  "noctalia",
+  "fcitx5 -d",
+  "easyeffects --service-mode",
+  "xfce4-power-manager --daemon",
+  "kwalletd6",
+]
+
+# PATH lấy từ login fish profile (~/.local/bin, ~/.ante/bin).
+[environment]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+QT_QPA_PLATFORMTHEME_QT6 = "qt6ct"
+GTK_USE_PORTAL = "1"
+XDG_MENU_PREFIX = "plasma-"
+GSETTINGS_BACKEND = "dconf"
+
+[input]
+# Giữ mặc định Umbriel: hỏi approval khi app X11 muốn điều khiển chuột/phím.
+x11_input_allow = false
+
+[appearance]
+border_width = 2
+corner_radius = 10
+prefer_no_csd = true
+
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 2
+radius = 3
+noise = 0.02
+brightness = 0.9
+contrast = 0.9
+saturation = 1.1
+
+[animation.layers]
+# Noctalia tự animate surface của nó; để compositor animate layer gây glitch.
+enabled = false
+
+[layout]
+mode = "scrolling"
+gap = 8
+
+[output.eDP-1]
+# Tearing opt-in theo Mango cũ (allow_tearing = 2), cần kèm window_rule bên dưới.
+tearing = true
+
+[keybinds]
+# Bộ nền copy từ packaged default /usr/share/umbriel/config.toml (built-in),
+# rồi sửa app/Noctalia/screenshot theo cấu hình Mango cũ.
+# `Mod` = `Super` (general.mod_key).
+
+# Applications and session
+"Mod+Return" = { action = "spawn ghostty", repeat = false }
+"Mod" = "spawn noctalia msg panel-toggle launcher"
+"Mod+E" = { action = "spawn luciole", repeat = false }
+"Mod+B" = { action = "spawn helium", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Escape" = "session-quit"
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# Noctalia
+"Mod+S" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+Alt+S" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+C" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Shift+Q" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+
+# Screenshots
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Shift+X" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+"Mod+Shift+P" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Alt+P" = { action = "spawn noctalia msg screenshot-fullscreen all", repeat = false }
+
+# Cheatsheet overlay (Mod+Shift+/)
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# Window switcher Noctalia (Alt+Tab kiểu cổ điển)
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
+
+# Media, volume and brightness keys from any input device, routed through the
+# Noctalia shell so its OSDs show. Safe while the session is locked.
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+# Focus and movement
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+"Mod+F1" = "window-focus-next"
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Down" = "window-move-down"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+Shift+Right" = "column-move-right"
+
+# Window state and layout
+"Mod+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Minus" = "window-modify-primary-extent -0.02"
+"Mod+Equal" = "window-modify-primary-extent +0.02"
+"Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
+"Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
+"Mod+Comma" = "window-consume-left"
+"Mod+Period" = "window-consume-right"
+"Mod+Ctrl+Comma" = "window-consume-from-left"
+"Mod+Ctrl+Period" = "window-consume-from-right"
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Alt+Right" = "column-focus-tab-next"
+"Mod+Alt+Left" = "column-focus-tab-previous"
+"Mod+WheelUp" = "window-focus-left"
+"Mod+WheelDown" = "window-focus-right"
+# Magnify the output under the pointer, following it.
+"Mod+Ctrl+WheelUp" = "zoom-in"
+"Mod+Ctrl+WheelDown" = "zoom-out"
+"Mod+O" = { action = "overview-toggle", repeat = false }
+# Mango habits: chuyển layout và minimize (chỉ cửa sổ floating minimize được).
+"Mod+N" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
+"Mod+I" = { action = "window-minimize", repeat = false }
+"Mod+Shift+I" = { action = "window-restore-minimized", repeat = false }
+
+# Workspaces (dynamic mặc định; --index theo vị trí trên output)
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+# Scratchpad
+"Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
+"Mod+Space" = "scratchpad-toggle"
+"Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
+"Mod+Tab" = "scratchpad-focus-next"
+
+# Blur toàn bộ cửa sổ bằng blur settings toàn cục.
+[[window_rule]]
+blur = true
+
+# Rule Noctalia (settings / share picker / shortcuts).
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+# Steam rules port từ Mango.
+[[window_rule]]
+match.app_id = "^[Ss]team$"
+default_floating = true
+
+[[window_rule]]
+match.title = "^Steam$"
+default_floating = false
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^Steam Settings$"
+default_floating = true
+
+# Tearing opt-in cho cửa sổ (kèm [output.eDP-1] tearing = true).
+[[window_rule]]
+tearing = true
+
+# Blur cho các surface layer của Noctalia (bar/panel/notification/dock/osd/desktop widget).
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.4
+blur_popups = true
+
+# Panel/dock/notification/OSD mở đè lên cửa sổ nên blur nội dung động phía sau;
+# bar và desktop widget nằm trên wallpaper nên dùng cached wallpaper blur.
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false
